@@ -1,0 +1,359 @@
+// Comparison logic and data
+const comparisonData = {
+    ec2: {
+        name: "Amazon EC2",
+        strengths: [
+            "Complete control over infrastructure and OS",
+            "Consistent performance with dedicated resources",
+            "Flexible instance types for specific workloads",
+            "Support for legacy applications and custom configurations"
+        ],
+        limitations: [
+            "Requires manual scaling configuration",
+            "Ongoing server maintenance responsibility",
+            "Pay for capacity whether used or not",
+            "Higher operational overhead"
+        ],
+        cost: {
+            low: "Can be expensive with low traffic - paying for idle capacity",
+            medium: "Cost-effective for steady workloads - predictable pricing",
+            high: "Good value for sustained high traffic with Reserved Instances"
+        },
+        scalability: {
+            low: "Manual scaling is acceptable for predictable loads",
+            medium: "Auto Scaling Groups handle moderate changes well",
+            high: "Requires careful configuration but scales effectively"
+        },
+        maintenance: {
+            minimal: "Trade-off: requires OS updates, patches, monitoring",
+            moderate: "Manageable with proper automation and tooling",
+            "full-control": "Best fit when you need complete infrastructure control"
+        }
+    },
+    lambda: {
+        name: "AWS Lambda",
+        strengths: [
+            "Zero server management required",
+            "Automatic scaling from zero to thousands",
+            "Pay only for actual execution time",
+            "Perfect for event-driven architectures"
+        ],
+        limitations: [
+            "15-minute maximum execution time",
+            "Cold start latency for infrequent functions",
+            "Limited to supported runtimes",
+            "Complexity with large applications"
+        ],
+        cost: {
+            low: "Extremely cost-effective - pay per invocation",
+            medium: "Good for variable traffic patterns",
+            high: "Can become expensive with constant high traffic"
+        },
+        scalability: {
+            low: "Over-engineered for minimal scaling needs",
+            medium: "Excellent for moderate burst traffic",
+            high: "Scales automatically to handle massive spikes"
+        },
+        maintenance: {
+            minimal: "Best fit when you want AWS to manage all infrastructure",
+            moderate: "Trade-off: minimal operational overhead",
+            "full-control": "Trade-off: less control over underlying infrastructure"
+        }
+    },
+    ecs: {
+        name: "Amazon ECS",
+        strengths: [
+            "Container orchestration without managing masters",
+            "Good balance of control and managed service",
+            "Integrates well with AWS ecosystem",
+            "Flexible deployment options (EC2 or Fargate)"
+        ],
+        limitations: [
+            "Container learning curve required",
+            "More complex than serverless options",
+            "Still requires some infrastructure decisions",
+            "Can be more expensive than EC2 for simple workloads"
+        ],
+        cost: {
+            low: "Moderate - Fargate has minimum costs",
+            medium: "Balanced pricing with efficient resource usage",
+            high: "Cost-effective for containerized microservices"
+        },
+        scalability: {
+            low: "May be over-engineered for static workloads",
+            medium: "Great for container-based applications",
+            high: "Excellent with auto-scaling and service discovery"
+        },
+        maintenance: {
+            minimal: "Fargate mode minimizes ops work significantly",
+            moderate: "Balanced - containers simplify but require management",
+            "full-control": "Good control with ECS on EC2 mode"
+        }
+    }
+};
+
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM fully loaded');
+    initializeApp();
+});
+
+// Initialize app
+function initializeApp() {
+    console.log('Initializing app...');
+    
+    // Form submission handler
+    console.log('Script loaded successfully!');
+
+    const form = document.getElementById('comparisonForm');
+    if (!form) {
+        console.error('Form not found!');
+        return;
+    } else {
+        console.log('Form found, attaching listener...');
+    }
+
+    document.getElementById('comparisonForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log('Form submitted!');
+        
+        clearErrors();
+        
+        const inputs = {
+            appType: document.getElementById('appType').value,
+            traffic: document.getElementById('traffic').value,
+            budget: document.getElementById('budget').value,
+            scalability: document.getElementById('scalability').value,
+            maintenance: document.getElementById('maintenance').value
+        };
+        
+        console.log('Form inputs:', inputs);
+        
+        if (!validateForm(inputs)) {
+            console.log('Form validation failed');
+            return;
+        }
+        
+        console.log('Form validation passed, showing loading...');
+        showLoading();
+        
+        setTimeout(() => {
+            console.log('Generating comparison...');
+            generateComparison(inputs);
+            hideLoading();
+            
+            const resultsSection = document.getElementById('results');
+            resultsSection.style.display = 'block';
+            
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+            
+            showSuccessMessage();
+        }, 1500);
+    });
+
+    // Real-time validation on select change
+    document.querySelectorAll('select').forEach(select => {
+        select.addEventListener('change', function() {
+            if (this.value) {
+                this.classList.remove('error');
+                this.classList.add('success');
+                document.getElementById(this.id + '-error').textContent = '';
+            }
+        });
+    });
+}
+
+function validateForm(inputs) {
+    let isValid = true;
+    const errors = [];
+    
+    for (let key in inputs) {
+        const field = document.getElementById(key);
+        const errorSpan = document.getElementById(key + '-error');
+        
+        if (!inputs[key]) {
+            isValid = false;
+            field.classList.add('error');
+            errorSpan.textContent = 'This field is required';
+            errors.push(field.previousElementSibling.textContent.replace(' *', '') + ' is required');
+        } else {
+            field.classList.remove('error');
+            field.classList.add('success');
+            errorSpan.textContent = '';
+        }
+    }
+    
+    if (!isValid) {
+        const formErrors = document.getElementById('form-errors');
+        formErrors.innerHTML = '<strong>⚠️ Please complete all required fields:</strong><br>' + errors.join('<br>');
+        formErrors.classList.add('show');
+        formErrors.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    return isValid;
+}
+
+function clearErrors() {
+    document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+    document.querySelectorAll('select').forEach(el => el.classList.remove('error'));
+    const formErrors = document.getElementById('form-errors');
+    formErrors.classList.remove('show');
+    formErrors.innerHTML = '';
+}
+
+function showLoading() {
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnLoader = document.getElementById('btnLoader');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const resultsSection = document.getElementById('results');
+    
+    submitBtn.disabled = true;
+    btnText.textContent = 'Analyzing...';
+    btnLoader.style.display = 'inline-block';
+    resultsSection.style.display = 'none';
+    loadingIndicator.style.display = 'block';
+    loadingIndicator.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function hideLoading() {
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnLoader = document.getElementById('btnLoader');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    
+    submitBtn.disabled = false;
+    btnText.textContent = '🎯 Generate Comparison';
+    btnLoader.style.display = 'none';
+    loadingIndicator.style.display = 'none';
+}
+
+function showSuccessMessage() {
+    const resultsSection = document.getElementById('results');
+    const firstCard = resultsSection.querySelector('.card');
+    
+    const successBanner = document.createElement('div');
+    successBanner.className = 'success-banner';
+    successBanner.innerHTML = '✅ <strong>Comparison Generated!</strong> Review the analysis below.';
+    successBanner.style.cssText = 'background: #d4edda; border: 2px solid #28a745; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: 500;';
+    
+    resultsSection.insertBefore(successBanner, firstCard);
+    
+    setTimeout(() => {
+        successBanner.style.transition = 'opacity 0.5s';
+        successBanner.style.opacity = '0';
+        setTimeout(() => successBanner.remove(), 500);
+    }, 4000);
+}
+
+function generateComparison(inputs) {
+    generateSummary(inputs);
+    generateDetailedAnalysis(inputs);
+    generateTradeoffTable(inputs);
+    generateBestFitScenarios(inputs);
+}
+
+function generateSummary(inputs) {
+    let summary = 'Based on your requirements for a ' + getAppTypeText(inputs.appType) + ' with ' + inputs.traffic + ' traffic, each option has distinct trade-offs. ';
+    
+    if (inputs.maintenance === 'minimal') {
+        summary += 'Lambda offers the least operational overhead, while ECS with Fargate provides container benefits with managed infrastructure. EC2 gives maximum control but requires ongoing maintenance. ';
+    } else if (inputs.maintenance === 'full-control') {
+        summary += 'EC2 provides complete infrastructure control, ECS offers container orchestration flexibility, and Lambda handles infrastructure automatically. ';
+    }
+    
+    if (inputs.budget === 'low-cost') {
+        if (inputs.traffic === 'low') {
+            summary += "The best fit depends on your priority: Lambda's pay-per-execution works well for sporadic usage, while EC2 and ECS have different cost structures.";
+        } else {
+            summary += 'The best fit depends on your priority: EC2 Reserved Instances and ECS may offer better value for sustained traffic, while Lambda has different cost characteristics.';
+        }
+    } else if (inputs.budget === 'performance') {
+        summary += 'The best fit depends on your priority: EC2 offers consistent resources, ECS provides container efficiency, and Lambda scales instantly with some cold start trade-offs.';
+    }
+    
+    document.getElementById('summary').textContent = summary;
+}
+
+function generateDetailedAnalysis(inputs) {
+    ['ec2', 'lambda', 'ecs'].forEach(function(service) {
+        const data = comparisonData[service];
+        const container = document.getElementById(service + '-analysis');
+        
+        let html = '<div class="section"><h4>✅ Strengths</h4><ul>';
+        data.strengths.forEach(function(s) {
+            html += '<li>' + s + '</li>';
+        });
+        html += '</ul></div>';
+        
+        html += '<div class="section"><h4>⚠️ Limitations</h4><ul>';
+        data.limitations.forEach(function(l) {
+            html += '<li>' + l + '</li>';
+        });
+        html += '</ul></div>';
+        
+        html += '<div class="section"><h4>💰 Cost Consideration</h4><p>' + data.cost[inputs.traffic] + '</p></div>';
+        html += '<div class="section"><h4>📈 Scalability</h4><p>' + data.scalability[inputs.scalability] + '</p></div>';
+        html += '<div class="section"><h4>🔧 Maintenance</h4><p>' + data.maintenance[inputs.maintenance] + '</p></div>';
+        
+        container.innerHTML = html;
+    });
+}
+
+function generateTradeoffTable(inputs) {
+    const tableBody = document.getElementById('tradeoffBody');
+    
+    const rows = [
+        { feature: 'Pricing Model', ec2: 'Pay for provisioned capacity (hourly/monthly)', lambda: 'Pay per request and execution time', ecs: 'Pay for underlying infrastructure (EC2 or Fargate)' },
+        { feature: 'Scaling', ec2: 'Manual or Auto Scaling Groups (minutes)', lambda: 'Automatic (instant to thousands)', ecs: 'Service Auto Scaling (container-level)' },
+        { feature: 'Cold Start', ec2: 'No cold starts - always running', lambda: 'Possible cold starts (100ms-5s)', ecs: 'Minimal with maintained container count' },
+        { feature: 'Execution Time', ec2: 'Unlimited', lambda: 'Max 15 minutes per invocation', ecs: 'Unlimited (containerized)' },
+        { feature: 'Infrastructure Control', ec2: 'Full control (OS, networking, storage)', lambda: 'No control - fully managed', ecs: 'Moderate control (container configuration)' },
+        { feature: 'Maintenance Effort', ec2: 'High (OS patches, security, monitoring)', lambda: 'Minimal (code only)', ecs: 'Medium (container management)' },
+        { feature: 'Traffic Pattern Fit', ec2: getBestTrafficFor('ec2', inputs.traffic), lambda: getBestTrafficFor('lambda', inputs.traffic), ecs: getBestTrafficFor('ecs', inputs.traffic) }
+    ];
+    
+    let html = '';
+    rows.forEach(function(row) {
+        html += '<tr><td><strong>' + row.feature + '</strong></td><td>' + row.ec2 + '</td><td>' + row.lambda + '</td><td>' + row.ecs + '</td></tr>';
+    });
+    
+    tableBody.innerHTML = html;
+}
+
+function generateBestFitScenarios() {
+    const container = document.getElementById('bestFit');
+    
+    const scenarios = [
+        { title: 'EC2 is a fit when you need:', points: ['Complete control over the infrastructure and OS', 'Consistent, predictable performance requirements', 'Legacy applications or specific software dependencies', 'Long-running processes or sustained high traffic', 'Custom networking or security configurations'] },
+        { title: 'Lambda is a fit when you need:', points: ['Event-driven or scheduled workloads', 'Sporadic or unpredictable traffic patterns', 'Rapid scaling from zero to high volume', 'Minimal operational overhead and maintenance', 'Short-duration tasks (under 15 minutes)'] },
+        { title: 'ECS is a fit when you need:', points: ['Container-based microservices architecture', 'Balance between control and managed services', 'Portability across different environments', 'Integration with AWS services and tooling', 'Flexible deployment (EC2 for control, Fargate for ease)'] }
+    ];
+    
+    let html = '';
+    scenarios.forEach(function(scenario) {
+        html += '<div class="scenario-card"><h3>' + scenario.title + '</h3><ul>';
+        scenario.points.forEach(function(point) {
+            html += '<li>' + point + '</li>';
+        });
+        html += '</ul></div>';
+    });
+    
+    container.innerHTML = html;
+}
+
+function getAppTypeText(type) {
+    const types = { 'ec2': 'workload requiring full control', 'lambda': 'event-driven workload', 'ecs': 'containerized application' };
+    return types[type] || type;
+}
+
+function getBestTrafficFor(service, traffic) {
+    const recommendations = {
+        ec2: { low: 'Trade-off: over-provisioned for low traffic', medium: 'Best fit when traffic is steady and medium', high: 'Best fit when traffic is sustained and high' },
+        lambda: { low: 'Best fit when traffic is sporadic and low', medium: 'Best fit when traffic is variable and medium', high: 'Trade-off: can be costly with constant high volume' },
+        ecs: { low: 'Trade-off: may be over-engineered', medium: 'Best fit for containerized apps with medium traffic', high: 'Best fit when scaling microservices at high volume' }
+    };
+    return recommendations[service][traffic];
+}

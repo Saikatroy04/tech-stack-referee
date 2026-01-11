@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Test - Tech Stack Referee</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Dynamic Test Page</h1>
+    <p>This page tests if your backend is working dynamically</p>
+
+    <div class="test-box">
+        <h2>Test 1: Check Backend Connection</h2>
+        <button onclick="testBackend()">Test Backend</button>
+        <div id="backend-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Send Sample Data</h2>
+        <button onclick="testDynamicAPI()">Send Test Data</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 3: Test with Different Inputs</h2>
+        <select id="testApp">
+            <option value="ec2">EC2</option>
+            <option value="lambda">Lambda</option>
+            <option value="ecs">ECS</option>
+        </select>
+        <select id="testTraffic">
+            <option value="low">Low Traffic</option>
+            <option value="medium">Medium Traffic</option>
+            <option value="high">High Traffic</option>
+        </select>
+        <button onclick="testWithCustomInput()">Test Custom Input</button>
+        <div id="custom-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Debug Console</h2>
+        <div id="console" style="background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 4px; min-height: 200px; font-family: 'Courier New', monospace; font-size: 12px;"></div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#f48771' : type === 'success' ? '#89d185' : '#569cd6';
+            console.innerHTML += `<div style="color: ${color};">[${timestamp}] ${message}</div>`;
+            console.scrollTop = console.scrollHeight;
+        }
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backend-result');
+            resultDiv.innerHTML = '<div class="info">Testing...</div>';
+            log('Testing backend connection...');
+            
+            try {
+                const response = await fetch('http://localhost:5000/');
+                const data = await response.json();
+                
+                log('✅ Backend responded!', 'success');
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ Backend is running!</strong><br>
+                        Status: ${response.status}<br>
+                        Message: ${data.message}
+                    </div>
+                `;
+            } catch (error) {
+                log('❌ Backend error: ' + error.message, 'error');
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Backend not responding</strong><br>
+                        Error: ${error.message}<br><br>
+                        <strong>Fix:</strong> Run "python app.py" in terminal
+                    </div>
+                `;
+            }
+        }
+
+        async function testDynamicAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="info">Sending test data...</div>';
+            
+            const testData = {
+                appType: 'lambda',
+                traffic: 'low',
+                budget: 'low-cost',
+                scalability: 'high',
+                maintenance: 'minimal'
+            };
+            
+            log('Sending: ' + JSON.stringify(testData));
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/compare', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Received dynamic response!', 'success');
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ DYNAMIC API WORKS!</strong><br><br>
+                            <strong>Summary (first 200 chars):</strong><br>
+                            ${result.data.summary.substring(0, 200)}...<br><br>
+                            <strong>Data received:</strong><br>
+                            • EC2 Strengths: ${result.data.ec2.strengths.length}<br>
+                            • Lambda Strengths: ${result.data.lambda.strengths.length}<br>
+                            • ECS Strengths: ${result.data.ecs.strengths.length}<br>
+                            • Trade-offs: ${result.data.tradeoffs.length} rows<br><br>
+                            <strong>✅ Your app IS dynamic!</strong>
+                        </div>
+                    `;
+                } else {
+                    log('❌ API error: ' + result.error, 'error');
+                    resultDiv.innerHTML = `<div class="error">API returned error: ${result.error}</div>`;
+                }
+            } catch (error) {
+                log('❌ Request failed: ' + error.message, 'error');
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Request Failed</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function testWithCustomInput() {
+            const resultDiv = document.getElementById('custom-result');
+            const appType = document.getElementById('testApp').value;
+            const traffic = document.getElementById('testTraffic').value;
+            
+            resultDiv.innerHTML = '<div class="info">Testing with your custom input...</div>';
+            
+            const customData = {
+                appType: appType,
+                traffic: traffic,
+                budget: 'balanced',
+                scalability: 'medium',
+                maintenance: 'moderate'
+            };
+            
+            log('Custom input: ' + JSON.stringify(customData));
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/compare', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(customData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Custom input worked!', 'success');
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Dynamic response with YOUR input!</strong><br><br>
+                            Input: ${appType} with ${traffic} traffic<br><br>
+                            <strong>Response summary:</strong><br>
+                            ${result.data.summary.substring(0, 300)}...
+                        </div>
+                    `;
+                } else {
+                    log('❌ Error: ' + result.error, 'error');
+                    resultDiv.innerHTML = `<div class="error">Error: ${result.error}</div>`;
+                }
+            } catch (error) {
+                log('❌ Failed: ' + error.message, 'error');
+                resultDiv.innerHTML = `<div class="error">${error.message}</div>`;
+            }
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            log('=== Page loaded, ready to test ===', 'info');
+            log('Click "Test Backend" to start', 'info');
+        };
+    </script>
+</body>
+</html>

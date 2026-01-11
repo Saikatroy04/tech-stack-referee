@@ -1,0 +1,105 @@
+{
+  "evaluation_weights": {
+    "traffic": 0.25,
+    "cost": 0.25,
+    "scalability": 0.25,
+    "maintenance": 0.25
+  },
+  
+  "service_rules": {
+    "lambda": {
+      "traffic_rules": {
+        "sporadic_burst_bonus": 40,
+        "predictable_peaks_bonus": 30,
+        "consistent_penalty": -30,
+        "execution_time_thresholds": {
+          "excellent": 60000,
+          "good": 300000,
+          "poor": 900000
+        },
+        "rps_thresholds": {
+          "low": 100,
+          "medium": 1000
+        }
+      },
+      "cost_rules": {
+        "sporadic_bonus": 40,
+        "low_volume_bonus": 35,
+        "no_idle_cost_bonus": 30,
+        "short_execution_bonus": 30
+      },
+      "scalability_rules": {
+        "instant_scaling_bonus": 40,
+        "auto_scaling_bonus": 25,
+        "concurrency_limits": {
+          "good": 1000,
+          "acceptable": 10000
+        }
+      },
+      "maintenance_rules": {
+        "minimal_overhead_bonus": 45,
+        "small_team_bonus": 25
+      }
+    },
+    
+    "ecs": {
+      "traffic_rules": {
+        "consistent_traffic_bonus": 40,
+        "high_rps_threshold": 500,
+        "moderate_rps_threshold": 100
+      },
+      "cost_rules": {
+        "consistent_workload_bonus": 35,
+        "high_volume_bonus": 30,
+        "fargate_budget_threshold": 1000
+      },
+      "scalability_rules": {
+        "good_scaling_bonus": 35,
+        "auto_scaling_bonus": 25,
+        "high_concurrency_threshold": 1000
+      },
+      "maintenance_rules": {
+        "moderate_overhead_penalty": -15,
+        "container_expertise_requirement": 2,
+        "min_team_size": 3
+      }
+    },
+    
+    "ec2": {
+      "traffic_rules": {
+        "high_consistent_bonus": 35,
+        "flexibility_bonus": 25,
+        "very_high_rps_threshold": 1000
+      },
+      "cost_rules": {
+        "high_utilization_bonus": 40,
+        "reserved_instance_threshold": 500,
+        "spot_instance_bonus": 30
+      },
+      "scalability_rules": {
+        "highest_capacity_bonus": 35,
+        "scaling_delay_penalty": -20,
+        "custom_scaling_penalty": -15
+      },
+      "maintenance_rules": {
+        "high_overhead_penalty": -35,
+        "expertise_requirement": 3,
+        "min_team_size": 5
+      }
+    }
+  },
+  
+  "decision_thresholds": {
+    "score_difference_significant": 10,
+    "budget_constraints": {
+      "low": 500,
+      "medium": 2000,
+      "high": 10000
+    },
+    "team_size_categories": {
+      "small": 3,
+      "medium": 8,
+      "large": 15
+    }
+  }
+}

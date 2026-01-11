@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - AWS Deployment Referee</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        .test-box { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; }
+        button { padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🧪 JavaScript Test Page</h1>
+    
+    <div class="test-box">
+        <h2>Test 1: Basic JavaScript</h2>
+        <button onclick="alert('JavaScript is working!')">Click to test JS</button>
+    </div>
+    
+    <div class="test-box">
+        <h2>Test 2: Form Submission</h2>
+        <form id="testForm">
+            <select id="testSelect" required>
+                <option value="">Select...</option>
+                <option value="test1">Option 1</option>
+                <option value="test2">Option 2</option>
+            </select>
+            <button type="submit">Submit Test</button>
+        </form>
+        <p id="testResult"></p>
+    </div>
+    
+    <div class="test-box">
+        <h2>Test 3: Check if script.js loads</h2>
+        <p id="scriptTest">Checking...</p>
+    </div>
+    
+    <div class="test-box">
+        <h2>Instructions</h2>
+        <ol>
+            <li>If Test 1 shows an alert → JavaScript works</li>
+            <li>If Test 2 shows a message → Form handling works</li>
+            <li>If Test 3 shows "Loaded" → script.js is accessible</li>
+        </ol>
+        <p><strong>If all tests pass, go back to index.html and try again. Press Ctrl+Shift+J to see console errors.</strong></p>
+    </div>
+    
+    <script>
+        // Test form submission
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const value = document.getElementById('testSelect').value;
+            if (value) {
+                document.getElementById('testResult').innerHTML = '<span class="success">✅ Form works! Selected: ' + value + '</span>';
+            } else {
+                document.getElementById('testResult').innerHTML = '<span class="error">❌ Please select an option</span>';
+            }
+        });
+        
+        // Test if we can load external script
+        setTimeout(() => {
+            if (typeof comparisonData !== 'undefined') {
+                document.getElementById('scriptTest').innerHTML = '<span class="success">✅ script.js loaded successfully!</span>';
+            } else {
+                document.getElementById('scriptTest').innerHTML = '<span class="error">❌ script.js not loaded</span>';
+            }
+        }, 100);
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>

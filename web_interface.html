@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Service Comparison Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .weights-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .weight-slider {
+            margin-bottom: 1rem;
+        }
+
+        .weight-slider label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .weight-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .results-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .service-card {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .service-card.winner {
+            border-left-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .service-card.second {
+            border-left-color: #ffc107;
+            background: #fffef8;
+        }
+
+        .service-card.third {
+            border-left-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .service-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .service-score {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: white;
+        }
+
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .score-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .reasoning {
+            margin-top: 1rem;
+        }
+
+        .reasoning h4 {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .reasoning ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .reasoning li {
+            padding: 0.25rem 0;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .reasoning li:before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-breakdown {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AWS Service Comparison Tool</h1>
+            <p>Compare EC2, Lambda, and ECS based on your workload requirements</p>
+        </div>
+
+        <div class="form-container">
+            <form id="comparisonForm">
+                <div class="form-section">
+                    <h3>🚦 Traffic Requirements</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rps">Requests per Second</label>
+                            <input type="number" id="rps" name="rps" value="100" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="trafficPattern">Traffic Pattern</label>
+                            <select id="trafficPattern" name="trafficPattern" required>
+                                <option value="low_consistent">Low Consistent</option>
+                                <option value="high_consistent">High Consistent</option>
+                                <option value="sporadic" selected>Sporadic</option>
+                                <option value="burst">Burst</option>
+                                <option value="predictable_peaks">Predictable Peaks</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="executionTime">Execution Time (milliseconds)</label>
+                            <input type="number" id="executionTime" name="executionTime" value="5000" min="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="maxConcurrent">Max Concurrent Requests</label>
+                            <input type="number" id="maxConcurrent" name="maxConcurrent" value="500" min="1" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>💰 Cost Requirements</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="budget">Monthly Budget ($)</label>
+                            <input type="number" id="budget" name="budget" value="1000" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="costPriority">Cost Priority</label>
+                            <select id="costPriority" name="costPriority" required>
+                                <option value="1">Low</option>
+                                <option value="2" selected>Medium</option>
+                                <option value="3">High</option>
+                                <option value="4">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📈 Scalability Requirements</h3>
+                    <div class="form-group">
+                        <label for="scalingSpeed">Scaling Speed Priority</label>
+                        <select id="scalingSpeed" name="scalingSpeed" required>
+                            <option value="1">Low</option>
+                            <option value="2" selected>Medium</option>
+                            <option value="3">High</option>
+                            <option value="4">Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>👥 Team & Maintenance</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teamSize">Team Size</label>
+                            <input type="number" id="teamSize" name="teamSize" value="3" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="devopsExpertise">DevOps Expertise</label>
+                            <select id="devopsExpertise" name="devopsExpertise" required>
+                                <option value="1">Low</option>
+                                <option value="2" selected>Medium</option>
+                                <option value="3">High</option>
+                                <option value="4">Expert</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceTolerance">Maintenance Tolerance</label>
+                        <select id="maintenanceTolerance" name="maintenanceTolerance" required>
+                            <option value="1">Low</option>
+                            <option value="2" selected>Medium</option>
+                            <option value="3">High</option>
+                            <option value="4">Very High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>⚖️ Evaluation Weights</h3>
+                    <div class="weights-section">
+                        <div class="weight-slider">
+                            <label>
+                                Traffic Importance
+                                <span class="weight-value" id="trafficWeight">25%</span>
+                            </label>
+                            <input type="range" id="trafficSlider" min="0" max="100" value="25">
+                        </div>
+                        <div class="weight-slider">
+                            <label>
+                                Cost Importance
+                                <span class="weight-value" id="costWeight">25%</span>
+                            </label>
+                            <input type="range" id="costSlider" min="0" max="100" value="25">
+                        </div>
+                        <div class="weight-slider">
+                            <label>
+                                Scalability Importance
+                                <span class="weight-value" id="scalabilityWeight">25%</span>
+                            </label>
+                            <input type="range" id="scalabilitySlider" min="0" max="100" value="25">
+                        </div>
+                        <div class="weight-slider">
+                            <label>
+                                Maintenance Importance
+                                <span class="weight-value" id="maintenanceWeight">25%</span>
+                            </label>
+                            <input type="range" id="maintenanceSlider" min="0" max="100" value="25">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Compare AWS Services</button>
+            </form>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <h2>Comparison Results</h2>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Weight management
+        const sliders = ['traffic', 'cost', 'scalability', 'maintenance'];
+        const weightElements = {};
+        const sliderElements = {};
+
+        sliders.forEach(type => {
+            weightElements[type] = document.getElementById(`${type}Weight`);
+            sliderElements[type] = document.getElementById(`${type}Slider`);
+            
+            sliderElements[type].addEventListener('input', () => updateWeights());
+        });
+
+        function updateWeights() {
+            const values = {};
+            let total = 0;
+            
+            sliders.forEach(type => {
+                values[type] = parseInt(sliderElements[type].value);
+                total += values[type];
+            });
+            
+            // Normalize to 100%
+            if (total > 0) {
+                sliders.forEach(type => {
+                    const normalized = Math.round((values[type] / total) * 100);
+                    weightElements[type].textContent = `${normalized}%`;
+                });
+            }
+        }
+
+        // Form submission
+        document.getElementById('comparisonForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            const formData = new FormData(this);
+            const requirements = {};
+            
+            for (let [key, value] of formData.entries()) {
+                requirements[key] = value;
+            }
+            
+            // Get weights
+            const weights = {};
+            let totalWeight = 0;
+            sliders.forEach(type => {
+                weights[type] = parseInt(sliderElements[type].value);
+                totalWeight += weights[type];
+            });
+            
+            // Normalize weights
+            sliders.forEach(type => {
+                weights[type] = weights[type] / totalWeight;
+            });
+            
+            // Simulate comparison (in real implementation, this would call the Python backend)
+            const results = simulateComparison(requirements, weights);
+            displayResults(results);
+        });
+
+        function simulateComparison(requirements, weights) {
+            // This is a simplified simulation for demo purposes
+            // In a real implementation, this would make an API call to the Python backend
+            
+            const services = ['Lambda', 'ECS', 'EC2'];
+            const results = [];
+            
+            services.forEach(service => {
+                // Simplified scoring logic for demo
+                let trafficScore = Math.random() * 40 + 40;
+                let costScore = Math.random() * 40 + 40;
+                let scalabilityScore = Math.random() * 40 + 40;
+                let maintenanceScore = Math.random() * 40 + 40;
+                
+                // Apply some basic rules for demo
+                if (service === 'Lambda') {
+                    if (requirements.trafficPattern === 'sporadic') trafficScore += 20;
+                    if (parseInt(requirements.teamSize) <= 3) maintenanceScore += 20;
+                    if (parseInt(requirements.executionTime) > 300000) trafficScore -= 30;
+                }
+                
+                if (service === 'EC2') {
+                    if (requirements.trafficPattern === 'high_consistent') trafficScore += 20;
+                    if (parseInt(requirements.teamSize) >= 5) maintenanceScore += 10;
+                    maintenanceScore -= 20; // EC2 has higher maintenance overhead
+                }
+                
+                if (service === 'ECS') {
+                    if (requirements.trafficPattern === 'predictable_peaks') trafficScore += 15;
+                    maintenanceScore -= 10; // Moderate maintenance overhead
+                }
+                
+                // Ensure scores are within bounds
+                trafficScore = Math.min(100, Math.max(0, trafficScore));
+                costScore = Math.min(100, Math.max(0, costScore));
+                scalabilityScore = Math.min(100, Math.max(0, scalabilityScore));
+                maintenanceScore = Math.min(100, Math.max(0, maintenanceScore));
+                
+                const totalScore = 
+                    trafficScore * weights.traffic +
+                    costScore * weights.cost +
+                    scalabilityScore * weights.scalability +
+                    maintenanceScore * weights.maintenance;
+                
+                results.push({
+                    service,
+                    trafficScore: Math.round(trafficScore),
+                    costScore: Math.round(costScore),
+                    scalabilityScore: Math.round(scalabilityScore),
+                    maintenanceScore: Math.round(maintenanceScore),
+                    totalScore: Math.round(totalScore),
+                    reasoning: generateReasoning(service, requirements)
+                });
+            });
+            
+            return results.sort((a, b) => b.totalScore - a.totalScore);
+        }
+
+        function generateReasoning(service, requirements) {
+            const reasons = [];
+            
+            if (service === 'Lambda') {
+                reasons.push('Pay-per-use pricing model eliminates idle costs');
+                reasons.push('Automatic scaling with no infrastructure management');
+                if (requirements.trafficPattern === 'sporadic') {
+                    reasons.push('Ideal for sporadic traffic patterns');
+                }
+                if (parseInt(requirements.teamSize) <= 3) {
+                    reasons.push('Perfect for small teams with limited DevOps resources');
+                }
+            }
+            
+            if (service === 'ECS') {
+                reasons.push('Good balance of control and managed services');
+                reasons.push('Container-based deployment with auto-scaling');
+                reasons.push('Suitable for moderate operational overhead');
+            }
+            
+            if (service === 'EC2') {
+                reasons.push('Maximum flexibility and control over infrastructure');
+                reasons.push('Cost-effective for high utilization workloads');
+                reasons.push('Requires significant operational expertise');
+            }
+            
+            return reasons;
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('resultsContent');
+            const classes = ['winner', 'second', 'third'];
+            
+            container.innerHTML = results.map((result, index) => `
+                <div class="service-card ${classes[index] || ''}">
+                    <div class="service-header">
+                        <div class="service-name">${result.service}</div>
+                        <div class="service-score">${result.totalScore}/100</div>
+                    </div>
+                    
+                    <div class="score-breakdown">
+                        <div class="score-item">
+                            <div class="score-label">Traffic</div>
+                            <div class="score-number">${result.trafficScore}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Cost</div>
+                            <div class="score-number">${result.costScore}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Scalability</div>
+                            <div class="score-number">${result.scalabilityScore}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Maintenance</div>
+                            <div class="score-number">${result.maintenanceScore}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="reasoning">
+                        <h4>Key Considerations:</h4>
+                        <ul>
+                            ${result.reasoning.map(reason => `<li>${reason}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

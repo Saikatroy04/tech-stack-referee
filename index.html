@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Deployment Referee - EC2 vs Lambda vs ECS</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚖️ AWS Deployment Referee</h1>
+            <p class="subtitle">Objective comparison of EC2, Lambda, and ECS based on your requirements</p>
+        </header>
+
+        <div class="card">
+            <h2>Your Requirements</h2>
+            <form id="comparisonForm">
+                <div class="form-group">
+                    <label for="appType">Application Type <span class="required">*</span></label>
+                    <select id="appType" required>
+                        <option value="">Select your use case...</option>
+                        <option value="ec2">EC2</option>
+                        <option value="lambda">Lambda</option>
+                        <option value="ecs">ECS</option>
+                    </select>
+                    <span class="error-message" id="appType-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="traffic">Expected Traffic <span class="required">*</span></label>
+                    <select id="traffic" required>
+                        <option value="">Select traffic level...</option>
+                        <option value="low">Low (Sporadic, unpredictable)</option>
+                        <option value="medium">Medium (Moderate, steady)</option>
+                        <option value="high">High (Constant, sustained)</option>
+                    </select>
+                    <span class="error-message" id="traffic-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget">Budget Priority <span class="required">*</span></label>
+                    <select id="budget" required>
+                        <option value="">Select budget preference...</option>
+                        <option value="low-cost">💰 Low cost (Minimize spending)</option>
+                        <option value="balanced">⚖️ Balanced (Cost vs Performance)</option>
+                        <option value="performance">🚀 Performance-focused (Speed matters)</option>
+                    </select>
+                    <span class="error-message" id="budget-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="scalability">Scalability Importance <span class="required">*</span></label>
+                    <select id="scalability" required>
+                        <option value="">Select scaling needs...</option>
+                        <option value="low">Low (Predictable load)</option>
+                        <option value="medium">Medium (Some variation)</option>
+                        <option value="high">High (Rapid scaling needed)</option>
+                    </select>
+                    <span class="error-message" id="scalability-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="maintenance">Maintenance Preference <span class="required">*</span></label>
+                    <select id="maintenance" required>
+                        <option value="">Select ops preference...</option>
+                        <option value="minimal">🚫 Minimal (No server management)</option>
+                        <option value="moderate">🔧 Moderate (Some management)</option>
+                        <option value="full-control">⚙️ Full control (Hands-on ops)</option>
+                    </select>
+                    <span class="error-message" id="maintenance-error"></span>
+                </div>
+
+                <div id="form-errors" class="form-errors"></div>
+                
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    <span id="btnText">🎯 Generate Comparison</span>
+                    <span id="btnLoader" class="loader" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+
+        <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+            <div class="spinner"></div>
+            <p>🕒 Analyzing your requirements and generating comparison...</p>
+        </div>
+
+        <div id="results" class="results-container" style="display: none;">
+            <div class="card">
+                <h2>📊 Comparison Summary</h2>
+                <p id="summary" class="summary-text"></p>
+            </div>
+
+            <div class="card">
+                <h2>🔍 Detailed Analysis</h2>
+                <div class="options-grid">
+                    <div class="option-card ec2">
+                        <h3>Amazon EC2</h3>
+                        <div id="ec2-analysis"></div>
+                    </div>
+                    <div class="option-card lambda">
+                        <h3>AWS Lambda</h3>
+                        <div id="lambda-analysis"></div>
+                    </div>
+                    <div class="option-card ecs">
+                        <h3>Amazon ECS</h3>
+                        <div id="ecs-analysis"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Trade-off Comparison</h2>
+                <div class="table-container">
+                    <table id="tradeoffTable">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>EC2</th>
+                                <th>Lambda</th>
+                                <th>ECS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tradeoffBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🎯 Fit Scenarios</h2>
+                <div id="bestFit" class="scenarios-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
